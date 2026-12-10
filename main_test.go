@@ -8,7 +8,7 @@ import (
 func TestCounter(t *testing.T) {
 
 	t.Run("processing 3 times brings the counter to 3", func(t *testing.T) {
-		mw := &MeasuredWorker{Worker: &SlowWorker{}}
+		mw := &MeasuredWorker{Worker: &FastWorker{}}
 
 		mw.Work()
 		mw.Work()
@@ -19,7 +19,7 @@ func TestCounter(t *testing.T) {
 
 	t.Run("concurrent processing and counting", func(t *testing.T) {
 		wantedCount := 1000
-		mw := &MeasuredWorker{Worker: &SlowWorker{}}
+		mw := &MeasuredWorker{Worker: &FastWorker{}}
 
 		var wg sync.WaitGroup
 		wg.Add(wantedCount)
@@ -44,3 +44,8 @@ func assertEqual(t testing.TB, got int, want int) {
 		t.Errorf("got %d, want %d", got, want)
 	}
 }
+
+// FastWorker does its work at once, so the tests do not wait.
+type FastWorker struct{}
+
+func (f *FastWorker) Work() {}
